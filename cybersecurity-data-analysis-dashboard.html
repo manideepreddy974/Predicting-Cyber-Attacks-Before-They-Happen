@@ -1,0 +1,681 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cybersecurity Data Analysis Dashboard</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#f7f8fa;color:#1f2328}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 20px}
+  h1{font-size:22px;font-weight:700;color:#1f2328;margin-bottom:4px}
+  .subtitle{font-size:13px;color:#57606a;margin-bottom:28px}
+  h2{font-size:15px;font-weight:700;color:#1f2328;margin:28px 0 12px;border-bottom:2px solid #3b82d4;padding-bottom:5px}
+  h3{font-size:13px;font-weight:600;color:#57606a;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+
+  /* KPI grid */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:28px}
+  .kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px}
+  .kpi-val{font-size:26px;font-weight:700;color:#3b82d4;line-height:1.1}
+  .kpi-val.red{color:#dc2626}
+  .kpi-val.amber{color:#d97706}
+  .kpi-val.green{color:#16a34a}
+  .kpi-val.purple{color:#7c5cd8}
+  .kpi-label{font-size:11.5px;color:#57606a;margin-top:3px}
+
+  /* Cards */
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .card-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px 18px}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#f7f8fa;color:#57606a;font-weight:600;text-align:left;padding:7px 10px;border-bottom:2px solid #e5e7eb;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+  td{padding:7px 10px;border-bottom:1px solid #f0f1f3;color:#1f2328}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f7f8fa}
+  .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+  .badge-red{background:#fee2e2;color:#991b1b}
+  .badge-amber{background:#fef3c7;color:#92400e}
+  .badge-green{background:#dcfce7;color:#166534}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .badge-purple{background:#ede9fe;color:#5b21b6}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .bar-label{width:140px;font-size:12.5px;color:#1f2328;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{flex:1;background:#f0f1f3;border-radius:4px;height:14px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;background:#3b82d4}
+  .bar-fill.red{background:#dc2626}
+  .bar-fill.amber{background:#d97706}
+  .bar-fill.green{background:#16a34a}
+  .bar-fill.purple{background:#7c5cd8}
+  .bar-count{width:50px;font-size:12px;color:#57606a;text-align:right;flex-shrink:0}
+
+  /* SVG charts */
+  svg{display:block}
+
+  /* Code block */
+  .code-block{background:#1f2328;color:#e6edf3;border-radius:8px;padding:14px 16px;font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.65;margin-bottom:12px;overflow-x:auto;white-space:pre}
+  .kw{color:#ff7b72} .fn{color:#d2a8ff} .str{color:#a5f3fc} .cmt{color:#8b949e} .num{color:#79c0ff}
+
+  /* Risk indicator */
+  .risk-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f1f3;font-size:13px}
+  .risk-row:last-child{border-bottom:none}
+  .risk-val{font-weight:700;font-size:14px}
+
+  /* Insight */
+  .insight{background:#eff6ff;border-left:4px solid #3b82d4;padding:10px 14px;border-radius:0 6px 6px 0;margin-bottom:10px;font-size:13px}
+  .insight.warn{background:#fffbeb;border-left-color:#d97706}
+  .insight.danger{background:#fef2f2;border-left-color:#dc2626}
+  .insight strong{color:#1f2328}
+
+  /* Section divider */
+  .section-label{background:#1f2328;color:#e6edf3;font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:10px;letter-spacing:.06em}
+
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#57606a}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  
+  <h1>🔐 Cybersecurity Data Analysis Dashboard</h1>
+  <p class="subtitle">Dataset: <strong>cyber_attack_transformed_data.xlsx</strong>  |  600 records  |  37 columns  |  Period: January 2026  |  Analysis: SQL + Python (Pandas / NumPy / Matplotlib)</p>
+
+  
+  <h2>1. Dataset Overview &amp; Key Metrics</h2>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-val">600</div><div class="kpi-label">Total Records</div></div>
+    <div class="kpi"><div class="kpi-val">37</div><div class="kpi-label">Total Columns</div></div>
+    <div class="kpi"><div class="kpi-val red">271</div><div class="kpi-label">Total Cyber Attacks</div></div>
+    <div class="kpi"><div class="kpi-val amber">271</div><div class="kpi-label">Attacks Within 24h</div></div>
+    <div class="kpi"><div class="kpi-val green">329</div><div class="kpi-label">No Attack Records</div></div>
+    <div class="kpi"><div class="kpi-val red">45.17%</div><div class="kpi-label">Attack Rate</div></div>
+    <div class="kpi"><div class="kpi-val purple">808</div><div class="kpi-label">Total Failed Logins</div></div>
+    <div class="kpi"><div class="kpi-val amber">439</div><div class="kpi-label">Records w/ Failed Logins</div></div>
+  </div>
+
+  
+  <div class="card-grid" style="grid-template-columns:1fr">
+    <div class="card">
+      <h3>Column Schema (37 Columns)</h3>
+      <table>
+        <tr><th>Column</th><th>Field Name</th><th>Data Type</th><th>Category</th></tr>
+        <tr><td>A</td><td>record_id</td><td>String (ID)</td><td><span class="badge badge-blue">Identifier</span></td></tr>
+        <tr><td>B</td><td>timestamp</td><td>DateTime</td><td><span class="badge badge-blue">Temporal</span></td></tr>
+        <tr><td>C</td><td>source_ip</td><td>String (IPv4)</td><td><span class="badge badge-blue">Network</span></td></tr>
+        <tr><td>D</td><td>destination_ip</td><td>String (IPv4)</td><td><span class="badge badge-blue">Network</span></td></tr>
+        <tr><td>E</td><td>protocol</td><td>Categorical</td><td><span class="badge badge-blue">Network</span></td></tr>
+        <tr><td>F–G</td><td>source_port / destination_port</td><td>Integer</td><td><span class="badge badge-blue">Network</span></td></tr>
+        <tr><td>H</td><td>connection_duration_sec</td><td>Float</td><td><span class="badge badge-green">Behaviour</span></td></tr>
+        <tr><td>I</td><td>connection_count_15m</td><td>Integer</td><td><span class="badge badge-green">Behaviour</span></td></tr>
+        <tr><td>J–K</td><td>packets_per_sec / bytes_per_sec</td><td>Float</td><td><span class="badge badge-green">Traffic</span></td></tr>
+        <tr><td>L</td><td>failed_login_attempts</td><td>Integer (0–6)</td><td><span class="badge badge-red">Auth</span></td></tr>
+        <tr><td>M</td><td>authentication_failure_rate</td><td>Float</td><td><span class="badge badge-red">Auth</span></td></tr>
+        <tr><td>N</td><td>login_behavior_deviation</td><td>Float</td><td><span class="badge badge-red">Auth</span></td></tr>
+        <tr><td>O</td><td>port_scan_events</td><td>Integer</td><td><span class="badge badge-amber">Threat</span></td></tr>
+        <tr><td>P–Q</td><td>unique_destination_ports / hosts</td><td>Integer</td><td><span class="badge badge-amber">Threat</span></td></tr>
+        <tr><td>R</td><td>dns_anomaly_count</td><td>Integer</td><td><span class="badge badge-amber">Threat</span></td></tr>
+        <tr><td>S</td><td>malware_alert_count</td><td>Integer</td><td><span class="badge badge-amber">Threat</span></td></tr>
+        <tr><td>T</td><td>threat_intelligence_score</td><td>Float (0–1)</td><td><span class="badge badge-red">Risk</span></td></tr>
+        <tr><td>U</td><td>geo_ip_risk_score</td><td>Float (0–1)</td><td><span class="badge badge-red">Risk</span></td></tr>
+        <tr><td>V</td><td>endpoint_cpu_usage_pct</td><td>Float (%)</td><td><span class="badge badge-green">System</span></td></tr>
+        <tr><td>W</td><td>suspicious_process_events</td><td>Integer</td><td><span class="badge badge-amber">Threat</span></td></tr>
+        <tr><td>X</td><td>outbound_data_mb</td><td>Float (MB)</td><td><span class="badge badge-amber">Exfil</span></td></tr>
+        <tr><td>Y</td><td>firewall_deny_events</td><td>Integer</td><td><span class="badge badge-amber">Firewall</span></td></tr>
+        <tr><td>Z</td><td>new_device_login</td><td>Boolean</td><td><span class="badge badge-red">Auth</span></td></tr>
+        <tr><td>AA</td><td>off_hours_activity</td><td>Boolean</td><td><span class="badge badge-amber">Behaviour</span></td></tr>
+        <tr><td>AB</td><td>privilege_change_events</td><td>Integer</td><td><span class="badge badge-red">Auth</span></td></tr>
+        <tr><td>AC</td><td>asset_vulnerability_score</td><td>Float (0–10)</td><td><span class="badge badge-red">Risk</span></td></tr>
+        <tr><td>AD</td><td>days_since_last_patch</td><td>Integer</td><td><span class="badge badge-amber">Risk</span></td></tr>
+        <tr><td>AE</td><td>attack_within_24h</td><td>Boolean (Target)</td><td><span class="badge badge-red">Label</span></td></tr>
+        <tr><td>AF</td><td>attack_type</td><td>Categorical (7 types)</td><td><span class="badge badge-red">Label</span></td></tr>
+        <tr><td>AG–AK</td><td>event_date / hour / day_name / year_month / attack_type_display</td><td>Derived Temporal</td><td><span class="badge badge-blue">Temporal</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  
+  <h2>2. Cyber Attack Analysis</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Attack vs No-Attack Split</h3>
+      
+      <svg width="100%" height="160">
+        
+        <rect x="20" y="20" width="360" height="40" rx="4" fill="#e5e7eb"></rect>
+        
+        <rect x="20" y="20" width="163" height="40" rx="4" fill="#dc2626"></rect>
+        <text x="101" y="45" fill="white" font-size="13" font-weight="700" text-anchor="middle">271 Attacks</text>
+        <text x="20" y="80" fill="#1f2328" font-size="12">■ <tspan fill="#dc2626">Attack Records</tspan>  271 / 600  (45.17%)</text>
+        <text x="20" y="98" fill="#1f2328" font-size="12">■ <tspan fill="#16a34a">No-Attack Records</tspan>  329 / 600  (54.83%)</text>
+
+        
+        <text x="20" y="125" fill="#57606a" font-size="11">Attacks Within 24h</text>
+        <rect x="20" y="130" width="360" height="12" rx="3" fill="#f0f1f3"></rect>
+        <rect x="20" y="130" width="360" height="12" rx="3" fill="#f59e0b"></rect>
+        <text x="390" y="141" fill="#d97706" font-size="11" text-anchor="end" font-weight="700">271 (100% of attacks)</text>
+
+        <text x="20" y="158" fill="#57606a" font-size="10.5">All 271 attacks were flagged as "within 24 hours" — the target label (attack_within_24h = True) is 100% aligned with actual attacks.</text>
+      </svg>
+    </div>
+    <div class="card">
+      <h3>Attack Rate Summary</h3>
+      <div class="risk-row"><span>Total Records</span><span class="risk-val" style="color:#3b82d4">600</span></div>
+      <div class="risk-row"><span>Total Cyber Attacks</span><span class="risk-val" style="color:#dc2626">271</span></div>
+      <div class="risk-row"><span>Attacks Within 24h</span><span class="risk-val" style="color:#d97706">271</span></div>
+      <div class="risk-row"><span>Attacks After 24h</span><span class="risk-val" style="color:#57606a">0</span></div>
+      <div class="risk-row"><span>No Attack Records</span><span class="risk-val" style="color:#16a34a">329</span></div>
+      <div class="risk-row"><span>Overall Attack Rate</span><span class="risk-val" style="color:#dc2626">45.17%</span></div>
+      <div class="risk-row"><span>Within-24h Rate (of total)</span><span class="risk-val" style="color:#d97706">45.17%</span></div>
+      <div class="risk-row"><span>Within-24h Rate (of attacks)</span><span class="risk-val" style="color:#dc2626">100.00%</span></div>
+    </div>
+  </div>
+
+  
+  <h2>3. Attack Type Distribution</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Count &amp; Percentage by Type</h3>
+      <table>
+        <tr><th>Attack Type</th><th>Count</th><th>% of Total</th><th>% of Attacks</th></tr>
+        <tr><td><span class="badge badge-red">Brute Force</span></td><td><strong>54</strong></td><td>9.00%</td><td>19.93%</td></tr>
+        <tr><td><span class="badge badge-purple">Malware</span></td><td><strong>45</strong></td><td>7.50%</td><td>16.61%</td></tr>
+        <tr><td><span class="badge badge-amber">Port Scanning</span></td><td><strong>41</strong></td><td>6.83%</td><td>15.13%</td></tr>
+        <tr><td><span class="badge badge-blue">DNS Tunneling</span></td><td><strong>40</strong></td><td>6.67%</td><td>14.76%</td></tr>
+        <tr><td><span class="badge badge-amber">Data Exfiltration</span></td><td><strong>38</strong></td><td>6.33%</td><td>14.02%</td></tr>
+        <tr><td><span class="badge badge-red">Privilege Escalation</span></td><td><strong>30</strong></td><td>5.00%</td><td>11.07%</td></tr>
+        <tr><td><span class="badge badge-amber">DDoS Preparation</span></td><td><strong>23</strong></td><td>3.83%</td><td>8.49%</td></tr>
+        <tr><td><span class="badge badge-green">No Attack</span></td><td><strong>329</strong></td><td>54.83%</td><td>—</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Visual Bar Breakdown (Attacks Only)</h3>
+      <div class="bar-row"><div class="bar-label">Brute Force</div><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><div class="bar-count">54</div></div>
+      <div class="bar-row"><div class="bar-label">Malware</div><div class="bar-track"><div class="bar-fill purple" style="width:83%"></div></div><div class="bar-count">45</div></div>
+      <div class="bar-row"><div class="bar-label">Port Scanning</div><div class="bar-track"><div class="bar-fill amber" style="width:76%"></div></div><div class="bar-count">41</div></div>
+      <div class="bar-row"><div class="bar-label">DNS Tunneling</div><div class="bar-track"><div class="bar-fill" style="width:74%"></div></div><div class="bar-count">40</div></div>
+      <div class="bar-row"><div class="bar-label">Data Exfiltration</div><div class="bar-track"><div class="bar-fill amber" style="width:70%"></div></div><div class="bar-count">38</div></div>
+      <div class="bar-row"><div class="bar-label">Privilege Escalation</div><div class="bar-track"><div class="bar-fill red" style="width:56%"></div></div><div class="bar-count">30</div></div>
+      <div class="bar-row"><div class="bar-label">DDoS Preparation</div><div class="bar-track"><div class="bar-fill" style="width:43%"></div></div><div class="bar-count">23</div></div>
+    </div>
+  </div>
+
+  
+  <div class="card" style="margin-bottom:16px">
+    <h3>Attack Type Pie Chart (of 271 attacks)</h3>
+    <svg width="100%" height="220">
+      
+      
+      
+      
+      <rect x="80" y="50" width="108" height="30" rx="3" fill="#dc2626"></rect>
+      <rect x="188" y="50" width="90" height="30" rx="3" fill="#7c5cd8"></rect>
+      <rect x="278" y="50" width="82" height="30" rx="3" fill="#d97706"></rect>
+      <rect x="360" y="50" width="80" height="30" rx="3" fill="#3b82d4"></rect>
+      <rect x="440" y="50" width="76" height="30" rx="3" fill="#f59e0b"></rect>
+      <rect x="516" y="50" width="60" height="30" rx="3" fill="#ef4444"></rect>
+      <rect x="576" y="50" width="46" height="30" rx="3" fill="#6366f1"></rect>
+      
+      <circle cx="90" cy="110" r="5" fill="#dc2626"></circle><text x="100" y="114" font-size="11" fill="#1f2328">Brute Force (54, 19.9%)</text>
+      <circle cx="260" cy="110" r="5" fill="#7c5cd8"></circle><text x="270" y="114" font-size="11" fill="#1f2328">Malware (45, 16.6%)</text>
+      <circle cx="430" cy="110" r="5" fill="#d97706"></circle><text x="440" y="114" font-size="11" fill="#1f2328">Port Scanning (41, 15.1%)</text>
+      <circle cx="90" cy="135" r="5" fill="#3b82d4"></circle><text x="100" y="139" font-size="11" fill="#1f2328">DNS Tunneling (40, 14.8%)</text>
+      <circle cx="260" cy="135" r="5" fill="#f59e0b"></circle><text x="270" y="139" font-size="11" fill="#1f2328">Data Exfiltration (38, 14.0%)</text>
+      <circle cx="430" cy="135" r="5" fill="#ef4444"></circle><text x="440" y="139" font-size="11" fill="#1f2328">Privilege Escalation (30, 11.1%)</text>
+      <circle cx="90" cy="160" r="5" fill="#6366f1"></circle><text x="100" y="164" font-size="11" fill="#1f2328">DDoS Preparation (23, 8.5%)</text>
+      <text x="80" y="195" font-size="10.5" fill="#57606a">Note: All 271 attacks are classified as "within 24 hours" — attack_within_24h = True for every attack record</text>
+    </svg>
+  </div>
+
+  
+  <h2>4. SQL Analysis Queries</h2>
+  <div class="card" style="margin-bottom:16px">
+    <div class="section-label">SQL — TOTAL ATTACKS &amp; BREAKDOWN</div>
+    <div class="code-block"><span class="cmt">-- Count total cyber attacks</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_attacks
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> attack_type != <span class="str">'None'</span>;
+<span class="cmt">-- Result: 271</span>
+
+<span class="cmt">-- Count attacks within 24 hours</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> attacks_within_24h
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> attack_within_24h = <span class="str">'True'</span>;
+<span class="cmt">-- Result: 271</span>
+
+<span class="cmt">-- Count records with no attacks</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> no_attack_records
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> attack_type = <span class="str">'None'</span>;
+<span class="cmt">-- Result: 329</span>
+
+<span class="cmt">-- Attack rate percentage</span>
+<span class="kw">SELECT</span>
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> attack_type != <span class="str">'None'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">END</span>) * <span class="num">100.0</span> / <span class="fn">COUNT</span>(*), <span class="num">2</span>) <span class="kw">AS</span> attack_rate_pct
+<span class="kw">FROM</span> cyber_attack_transformed_data;
+<span class="cmt">-- Result: 45.17%</span></div>
+
+    <div class="section-label">SQL — ATTACK TYPE GROUPING</div>
+    <div class="code-block"><span class="cmt">-- Group and count different attack types</span>
+<span class="kw">SELECT</span>
+  attack_type_display,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> count,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*) * <span class="num">100.0</span> / (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> cyber_attack_transformed_data), <span class="num">2</span>) <span class="kw">AS</span> pct_of_total
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">GROUP BY</span> attack_type_display
+<span class="kw">ORDER BY</span> count <span class="kw">DESC</span>;
+<span class="cmt">/*
+attack_type_display   | count | pct_of_total
+No attack             |  329  |  54.83
+Brute Force           |   54  |   9.00
+Malware               |   45  |   7.50
+Port Scanning         |   41  |   6.83
+DNS Tunneling         |   40  |   6.67
+Data Exfiltration     |   38  |   6.33
+Privilege Escalation  |   30  |   5.00
+DDoS Preparation      |   23  |   3.83
+*/</span></div>
+
+    <div class="section-label">SQL — FAILED LOGIN ANALYSIS</div>
+    <div class="code-block"><span class="cmt">-- Total failed login attempts</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(failed_login_attempts) <span class="kw">AS</span> total_failed_logins
+<span class="kw">FROM</span> cyber_attack_transformed_data;
+<span class="cmt">-- Result: 808</span>
+
+<span class="cmt">-- Records with repeated failed logins (&gt;1)</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> repeated_failed_logins
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> failed_login_attempts &gt; <span class="num">1</span>;
+<span class="cmt">-- Result: 227</span>
+
+<span class="cmt">-- Suspicious login behaviour: failed logins + off-hours + attack</span>
+<span class="kw">SELECT</span> record_id, source_ip, failed_login_attempts, off_hours_activity, attack_type
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> failed_login_attempts &gt;= <span class="num">3</span>
+  <span class="kw">AND</span> off_hours_activity = <span class="str">'True'</span>
+  <span class="kw">AND</span> attack_type != <span class="str">'None'</span>
+<span class="kw">ORDER BY</span> failed_login_attempts <span class="kw">DESC</span>;
+
+<span class="cmt">-- Failed login distribution</span>
+<span class="kw">SELECT</span> failed_login_attempts, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> frequency
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">GROUP BY</span> failed_login_attempts
+<span class="kw">ORDER BY</span> failed_login_attempts;
+<span class="cmt">/*
+0 → 161 records  |  1 → 212 records  |  2 → 136 records
+3 → 91 records (classified as high-risk)
+*/</span></div>
+
+    <div class="section-label">SQL — HIGH-RISK RECORDS</div>
+    <div class="code-block"><span class="cmt">-- High-risk records: threat score &gt; 0.5, vulnerability score &gt; 7, privilege changes</span>
+<span class="kw">SELECT</span> record_id, source_ip, threat_intelligence_score,
+       asset_vulnerability_score, privilege_change_events, attack_type
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> asset_vulnerability_score &gt; <span class="num">7</span>
+   <span class="kw">OR</span> privilege_change_events &gt; <span class="num">0</span>
+   <span class="kw">OR</span> malware_alert_count &gt; <span class="num">0</span>
+<span class="kw">ORDER BY</span> threat_intelligence_score <span class="kw">DESC</span>;
+
+<span class="cmt">-- Summary report: protocol × attack type</span>
+<span class="kw">SELECT</span> protocol, attack_type_display, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> count
+<span class="kw">FROM</span> cyber_attack_transformed_data
+<span class="kw">WHERE</span> attack_type != <span class="str">'None'</span>
+<span class="kw">GROUP BY</span> protocol, attack_type_display
+<span class="kw">ORDER BY</span> count <span class="kw">DESC</span>;</div>
+  </div>
+
+  
+  <h2>5. Python Analysis Code</h2>
+  <div class="card" style="margin-bottom:16px">
+    <div class="section-label">PYTHON — DATA LOADING &amp; EDA</div>
+    <div class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+
+<span class="cmt"># Load dataset</span>
+df = pd.read_excel(<span class="str">'cyber_attack_transformed_data.xlsx'</span>)
+<span class="fn">print</span>(df.shape)          <span class="cmt"># (600, 37)</span>
+<span class="fn">print</span>(df.dtypes)
+<span class="fn">print</span>(df.isnull().sum())  <span class="cmt"># Check missing values</span>
+<span class="fn">print</span>(df.duplicated().sum())  <span class="cmt"># Check duplicates</span>
+
+<span class="cmt"># Key statistics</span>
+<span class="fn">print</span>(df.describe())
+
+<span class="cmt"># Attack breakdown</span>
+attack_counts = df[<span class="str">'attack_type_display'</span>].value_counts()
+attack_rate = (df[<span class="str">'attack_type'</span>] != <span class="str">'None'</span>).mean() * <span class="num">100</span>
+within_24h = df[<span class="str">'attack_within_24h'</span>].sum()
+
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">f"Attack Rate: {attack_rate:.2f}%"</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">f"Attacks Within 24h: {within_24h}"</span>)</div>
+
+    <div class="section-label">PYTHON — VISUALIZATIONS</div>
+    <div class="code-block"><span class="cmt"># 1. Attack Type Bar Chart</span>
+fig, axes = plt.subplots(<span class="num">2</span>, <span class="num">2</span>, figsize=(<span class="num">14</span>, <span class="num">10</span>))
+
+attack_data = df[df[<span class="str">'attack_type'</span>] != <span class="str">'None'</span>]
+attack_counts = attack_data[<span class="str">'attack_type_display'</span>].value_counts()
+axes[<span class="num">0</span>,<span class="num">0</span>].bar(attack_counts.index, attack_counts.values, color=<span class="str">'#dc2626'</span>)
+axes[<span class="num">0</span>,<span class="num">0</span>].set_title(<span class="str">'Attack Type Distribution'</span>)
+axes[<span class="num">0</span>,<span class="num">0</span>].tick_params(axis=<span class="str">'x'</span>, rotation=<span class="num">45</span>)
+
+<span class="cmt"># 2. Protocol Distribution</span>
+proto_counts = df[<span class="str">'protocol'</span>].value_counts()
+axes[<span class="num">0</span>,<span class="num">1</span>].pie(proto_counts.values, labels=proto_counts.index, autopct=<span class="str">'%1.1f%%'</span>)
+axes[<span class="num">0</span>,<span class="num">1</span>].set_title(<span class="str">'Protocol Distribution'</span>)
+
+<span class="cmt"># 3. Failed Login Distribution</span>
+fl_counts = df[<span class="str">'failed_login_attempts'</span>].value_counts().sort_index()
+axes[<span class="num">1</span>,<span class="num">0</span>].bar(fl_counts.index.astype(str), fl_counts.values, color=<span class="str">'#d97706'</span>)
+axes[<span class="num">1</span>,<span class="num">0</span>].set_title(<span class="str">'Failed Login Attempts Distribution'</span>)
+
+<span class="cmt"># 4. Hourly Activity Heatmap</span>
+hour_counts = df[<span class="str">'event_hour'</span>].value_counts().sort_index()
+axes[<span class="num">1</span>,<span class="num">1</span>].plot(hour_counts.index, hour_counts.values, marker=<span class="str">'o'</span>, color=<span class="str">'#3b82d4'</span>)
+axes[<span class="num">1</span>,<span class="num">1</span>].set_title(<span class="str">'Activity by Hour of Day'</span>)
+
+plt.tight_layout()
+plt.savefig(<span class="str">'cyber_attack_analysis.png'</span>, dpi=<span class="num">150</span>)
+
+<span class="cmt"># 5. Correlation heatmap for numeric features</span>
+numeric_cols = [<span class="str">'failed_login_attempts'</span>,<span class="str">'threat_intelligence_score'</span>,
+                <span class="str">'port_scan_events'</span>,<span class="str">'malware_alert_count'</span>,<span class="str">'dns_anomaly_count'</span>,
+                <span class="str">'firewall_deny_events'</span>,<span class="str">'asset_vulnerability_score'</span>]
+corr = df[numeric_cols].corr()
+sns.heatmap(corr, annot=<span class="kw">True</span>, fmt=<span class="str">'.2f'</span>, cmap=<span class="str">'RdYlGn'</span>)
+plt.title(<span class="str">'Feature Correlation Matrix'</span>)
+plt.savefig(<span class="str">'correlation_heatmap.png'</span>, dpi=<span class="num">150</span>)</div>
+
+    <div class="section-label">PYTHON — SCIKIT-LEARN PREDICTIVE MODEL</div>
+    <div class="code-block"><span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestClassifier
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> classification_report, accuracy_score
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> LabelEncoder
+
+<span class="cmt"># Prepare features</span>
+features = [<span class="str">'failed_login_attempts'</span>,<span class="str">'threat_intelligence_score'</span>,
+            <span class="str">'port_scan_events'</span>,<span class="str">'malware_alert_count'</span>,<span class="str">'dns_anomaly_count'</span>,
+            <span class="str">'firewall_deny_events'</span>,<span class="str">'asset_vulnerability_score'</span>,
+            <span class="str">'days_since_last_patch'</span>,<span class="str">'privilege_change_events'</span>,
+            <span class="str">'outbound_data_mb'</span>,<span class="str">'geo_ip_risk_score'</span>]
+
+X = df[features].fillna(<span class="num">0</span>)
+y = (df[<span class="str">'attack_type'</span>] != <span class="str">'None'</span>).astype(int)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span>)
+
+clf = RandomForestClassifier(n_estimators=<span class="num">100</span>, random_state=<span class="num">42</span>)
+clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+
+<span class="fn">print</span>(f<span class="str">"Accuracy: {accuracy_score(y_test, y_pred):.4f}"</span>)
+<span class="fn">print</span>(classification_report(y_test, y_pred))
+
+<span class="cmt"># Feature importance</span>
+importances = pd.Series(clf.feature_importances_, index=features)
+importances.sort_values(ascending=<span class="kw">False</span>).plot(kind=<span class="str">'barh'</span>)
+plt.title(<span class="str">'Feature Importance for Attack Prediction'</span>)</div>
+  </div>
+
+  
+  <h2>6. Failed Login Analysis</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Failed Login Statistics</h3>
+      <div class="risk-row"><span>Total Failed Login Attempts</span><span class="risk-val" style="color:#dc2626">808</span></div>
+      <div class="risk-row"><span>Records With Any Failed Login (&gt;0)</span><span class="risk-val" style="color:#d97706">439</span></div>
+      <div class="risk-row"><span>Records With Repeated Logins (&gt;1)</span><span class="risk-val" style="color:#dc2626">227</span></div>
+      <div class="risk-row"><span>Max Failed Logins (Single Record)</span><span class="risk-val" style="color:#dc2626">6</span></div>
+      <div class="risk-row"><span>Avg Failed Logins per Record</span><span class="risk-val" style="color:#d97706">1.347</span></div>
+      <div class="risk-row"><span>Records With 0 Failed Logins</span><span class="risk-val" style="color:#16a34a">161</span></div>
+    </div>
+    <div class="card">
+      <h3>Failed Login Distribution</h3>
+      <div class="bar-row"><div class="bar-label">0 Attempts</div><div class="bar-track"><div class="bar-fill green" style="width:76%"></div></div><div class="bar-count">161</div></div>
+      <div class="bar-row"><div class="bar-label">1 Attempt</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">212</div></div>
+      <div class="bar-row"><div class="bar-label">2 Attempts</div><div class="bar-track"><div class="bar-fill amber" style="width:64%"></div></div><div class="bar-count">136</div></div>
+      <div class="bar-row"><div class="bar-label">3+ Attempts ⚠️</div><div class="bar-track"><div class="bar-fill red" style="width:43%"></div></div><div class="bar-count">91</div></div>
+      <p style="font-size:11.5px;color:#57606a;margin-top:10px">91 records with 3+ failed logins are classified as high-risk suspicious login activity.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>Suspicious Login Behaviour Indicators</h3>
+    <div class="insight danger"><strong>High-Risk Pattern:</strong> 91 records have 3 or more failed login attempts — these are strong indicators of brute-force credential stuffing or password spraying attacks.</div>
+    <div class="insight warn"><strong>Off-Hours Logins:</strong> 110 attacks occurred during off-hours (off_hours_activity = True), suggesting adversaries deliberately act when security monitoring is reduced.</div>
+    <div class="insight warn"><strong>New Device Logins:</strong> 33 attacks originated from new, unrecognized devices — a strong signal of compromised credentials or unauthorized access.</div>
+    <div class="insight"><strong>Privilege Changes:</strong> 80 records show privilege change events — these may indicate lateral movement or privilege escalation post-compromise.</div>
+  </div>
+
+  
+  <h2>7. Attack Behaviour Analysis</h2>
+  <div class="card-grid-3">
+    <div class="card">
+      <h3>Temporal Patterns</h3>
+      <div class="risk-row"><span>Off-Hours Attacks</span><span class="risk-val" style="color:#dc2626">110</span></div>
+      <div class="risk-row"><span>Business-Hours Attacks</span><span class="risk-val" style="color:#d97706">161</span></div>
+      <div class="risk-row"><span>High-CPU During Attack</span><span class="risk-val" style="color:#d97706">2</span></div>
+      <div class="risk-row"><span>Dataset Span</span><span class="risk-val" style="color:#3b82d4">Jan 2026</span></div>
+      <div class="risk-row"><span>Peak Hours (0–5 AM)</span><span class="risk-val" style="color:#dc2626">28/hr</span></div>
+      <div class="risk-row"><span>Daytime Hours (6–23)</span><span class="risk-val" style="color:#3b82d4">24/hr</span></div>
+    </div>
+    <div class="card">
+      <h3>Protocol Distribution</h3>
+      <div class="bar-row"><div class="bar-label">TCP</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">210</div></div>
+      <div class="bar-row"><div class="bar-label">HTTPS</div><div class="bar-track"><div class="bar-fill" style="width:54%"></div></div><div class="bar-count">114</div></div>
+      <div class="bar-row"><div class="bar-label">UDP</div><div class="bar-track"><div class="bar-fill amber" style="width:43%"></div></div><div class="bar-count">90</div></div>
+      <div class="bar-row"><div class="bar-label">DNS</div><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><div class="bar-count">84</div></div>
+      <div class="bar-row"><div class="bar-label">HTTP</div><div class="bar-track"><div class="bar-fill green" style="width:37%"></div></div><div class="bar-count">78</div></div>
+      <div class="bar-row"><div class="bar-label">ICMP</div><div class="bar-track"><div class="bar-fill" style="width:11%"></div></div><div class="bar-count">24</div></div>
+    </div>
+    <div class="card">
+      <h3>Day-of-Week Distribution</h3>
+      <div class="bar-row"><div class="bar-label">Monday</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">96</div></div>
+      <div class="bar-row"><div class="bar-label">Tuesday</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">96</div></div>
+      <div class="bar-row"><div class="bar-label">Wednesday</div><div class="bar-track"><div class="bar-fill red" style="width:25%"></div></div><div class="bar-count">24</div></div>
+      <div class="bar-row"><div class="bar-label">Thursday</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">96</div></div>
+      <div class="bar-row"><div class="bar-label">Friday</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">96</div></div>
+      <div class="bar-row"><div class="bar-label">Saturday</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">96</div></div>
+      <div class="bar-row"><div class="bar-label">Sunday</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-count">96</div></div>
+    </div>
+  </div>
+
+  
+  <div class="card" style="margin-bottom:16px">
+    <h3>Hourly Activity Volume (Records per Hour)</h3>
+    <svg width="100%" height="130">
+      
+      
+      
+      
+      <text x="0" y="10" font-size="10" fill="#57606a">Records</text>
+      
+      <rect x="0" y="30" width="27" height="80" fill="#3b82d4" rx="2"></rect>
+      <rect x="29" y="30" width="27" height="80" fill="#3b82d4" rx="2"></rect>
+      <rect x="58" y="30" width="27" height="80" fill="#3b82d4" rx="2"></rect>
+      <rect x="87" y="30" width="27" height="80" fill="#3b82d4" rx="2"></rect>
+      <rect x="116" y="30" width="27" height="80" fill="#3b82d4" rx="2"></rect>
+      <rect x="145" y="30" width="27" height="80" fill="#3b82d4" rx="2"></rect>
+      <rect x="174" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="203" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="232" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="261" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="290" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="319" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="348" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="377" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="406" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="435" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="464" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="493" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="522" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="551" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="580" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="609" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="638" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      <rect x="667" y="39" width="27" height="71" fill="#6366f1" rx="2"></rect>
+      
+      <text x="13" y="122" font-size="9" fill="#57606a" text-anchor="middle">0</text>
+      <text x="42" y="122" font-size="9" fill="#57606a" text-anchor="middle">1</text>
+      <text x="71" y="122" font-size="9" fill="#57606a" text-anchor="middle">2</text>
+      <text x="100" y="122" font-size="9" fill="#57606a" text-anchor="middle">3</text>
+      <text x="129" y="122" font-size="9" fill="#57606a" text-anchor="middle">4</text>
+      <text x="158" y="122" font-size="9" fill="#57606a" text-anchor="middle">5</text>
+      <text x="187" y="122" font-size="9" fill="#57606a" text-anchor="middle">6</text>
+      <text x="216" y="122" font-size="9" fill="#57606a" text-anchor="middle">7</text>
+      <text x="245" y="122" font-size="9" fill="#57606a" text-anchor="middle">8</text>
+      <text x="274" y="122" font-size="9" fill="#57606a" text-anchor="middle">9</text>
+      <text x="303" y="122" font-size="9" fill="#57606a" text-anchor="middle">10</text>
+      <text x="332" y="122" font-size="9" fill="#57606a" text-anchor="middle">11</text>
+      <text x="361" y="122" font-size="9" fill="#57606a" text-anchor="middle">12</text>
+      <text x="390" y="122" font-size="9" fill="#57606a" text-anchor="middle">13</text>
+      <text x="419" y="122" font-size="9" fill="#57606a" text-anchor="middle">14</text>
+      <text x="448" y="122" font-size="9" fill="#57606a" text-anchor="middle">15</text>
+      <text x="477" y="122" font-size="9" fill="#57606a" text-anchor="middle">16</text>
+      <text x="506" y="122" font-size="9" fill="#57606a" text-anchor="middle">17</text>
+      <text x="535" y="122" font-size="9" fill="#57606a" text-anchor="middle">18</text>
+      <text x="564" y="122" font-size="9" fill="#57606a" text-anchor="middle">19</text>
+      <text x="593" y="122" font-size="9" fill="#57606a" text-anchor="middle">20</text>
+      <text x="622" y="122" font-size="9" fill="#57606a" text-anchor="middle">21</text>
+      <text x="651" y="122" font-size="9" fill="#57606a" text-anchor="middle">22</text>
+      <text x="680" y="122" font-size="9" fill="#57606a" text-anchor="middle">23</text>
+      
+      <rect x="0" y="8" width="10" height="8" fill="#3b82d4" rx="1"></rect>
+      <text x="14" y="16" font-size="9" fill="#1f2328">Hours 0–5 (28 records/hr — higher activity)</text>
+      <rect x="200" y="8" width="10" height="8" fill="#6366f1" rx="1"></rect>
+      <text x="214" y="16" font-size="9" fill="#1f2328">Hours 6–23 (24 records/hr)</text>
+    </svg>
+  </div>
+
+  
+  <h2>8. Risk &amp; Threat Analysis</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Threat Indicators Summary</h3>
+      <div class="risk-row"><span>Total Port Scan Events</span><span class="risk-val" style="color:#d97706">369</span></div>
+      <div class="risk-row"><span>Total Malware Alerts</span><span class="risk-val" style="color:#dc2626">136</span></div>
+      <div class="risk-row"><span>Total DNS Anomalies</span><span class="risk-val" style="color:#dc2626">489</span></div>
+      <div class="risk-row"><span>Total Firewall Deny Events</span><span class="risk-val" style="color:#d97706">1,134</span></div>
+      <div class="risk-row"><span>Total Outbound Data</span><span class="risk-val" style="color:#d97706">3,784 MB</span></div>
+      <div class="risk-row"><span>Avg Threat Intelligence Score</span><span class="risk-val" style="color:#3b82d4">0.1726</span></div>
+      <div class="risk-row"><span>Max Threat Intelligence Score</span><span class="risk-val" style="color:#dc2626">0.6490</span></div>
+    </div>
+    <div class="card">
+      <h3>High-Risk Record Counts</h3>
+      <div class="bar-row"><div class="bar-label">High Vuln Score (&gt;7)</div><div class="bar-track"><div class="bar-fill red" style="width:100%"></div></div><div class="bar-count">72</div></div>
+      <div class="bar-row"><div class="bar-label">Privilege Changes</div><div class="bar-track"><div class="bar-fill red" style="width:93%"></div></div><div class="bar-count">80</div></div>
+      <div class="bar-row"><div class="bar-label">Off-Hours Attacks</div><div class="bar-track"><div class="bar-fill amber" style="width:100%"></div></div><div class="bar-count">110</div></div>
+      <div class="bar-row"><div class="bar-label">Long Unpatched (&gt;90d)</div><div class="bar-track"><div class="bar-fill amber" style="width:35%"></div></div><div class="bar-count">25</div></div>
+      <div class="bar-row"><div class="bar-label">High Geo IP Risk</div><div class="bar-track"><div class="bar-fill" style="width:6%"></div></div><div class="bar-count">4</div></div>
+      <div class="bar-row"><div class="bar-label">New Device Attacks</div><div class="bar-track"><div class="bar-fill red" style="width:46%"></div></div><div class="bar-count">33</div></div>
+    </div>
+  </div>
+
+  
+  <h2>9. Early Warning Security Indicators</h2>
+  <div class="card" style="margin-bottom:16px">
+    <div class="insight danger"><strong>🚨 Indicator 1 — Brute Force is #1 Attack:</strong> With 54 occurrences (19.9% of all attacks), Brute Force is the leading attack type. High failed_login_attempts (&gt;3), combined with off_hours_activity=True, is a reliable early warning signal.</div>
+    <div class="insight danger"><strong>🚨 Indicator 2 — DNS Anomalies as C2 Signal:</strong> 489 total DNS anomalies detected. Elevated dns_anomaly_count is a critical indicator of DNS Tunneling (40 cases) — attackers use DNS to exfiltrate data or establish C2 channels.</div>
+    <div class="insight warn"><strong>⚠️ Indicator 3 — Malware Alerts Correlate with Attacks:</strong> 136 malware alerts exist in the dataset. Any record with malware_alert_count &gt; 0 is high probability of active infection or staging.</div>
+    <div class="insight warn"><strong>⚠️ Indicator 4 — Off-Hours Activity:</strong> 110 of 271 attacks (40.6%) occurred during off-hours. Off-hours activity combined with failed logins significantly elevates breach risk.</div>
+    <div class="insight warn"><strong>⚠️ Indicator 5 — Firewall Denies (1,134 events):</strong> Large volume of firewall deny events indicates active scanning and probing. Spikes in firewall_deny_events signal reconnaissance before attacks.</div>
+    <div class="insight"><strong>ℹ️ Indicator 6 — High Asset Vulnerability:</strong> 72 records with asset_vulnerability_score &gt; 7 are prime targets. Combined with days_since_last_patch &gt; 90 (25 records), these represent exploit-ready attack surfaces.</div>
+    <div class="insight"><strong>ℹ️ Indicator 7 — Privilege Escalation Risk:</strong> 80 records with privilege_change_events &gt; 0, with 30 actual Privilege Escalation attacks. Privilege changes in a short window indicate post-compromise activity.</div>
+    <div class="insight"><strong>ℹ️ Indicator 8 — New Device Logins:</strong> 33 attacks occurred from new, unrecognized devices (new_device_login=True), suggesting stolen credentials or unauthorized device introduction.</div>
+  </div>
+
+  
+  <h2>10. Network Intelligence</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Top 10 Most Active Source IPs</h3>
+      <table>
+        <tr><th>#</th><th>Source IP</th><th>Events</th><th>Risk</th></tr>
+        <tr><td>1</td><td>10.0.2.99</td><td>4</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>2</td><td>10.0.3.86</td><td>4</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>3</td><td>192.168.1.129</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>4</td><td>10.0.2.81</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>5</td><td>192.168.1.9</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>6</td><td>10.0.1.121</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>7</td><td>10.0.1.64</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>8</td><td>10.0.1.81</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>9</td><td>10.0.2.103</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>10</td><td>10.0.2.133</td><td>3</td><td><span class="badge badge-amber">Medium</span></td></tr>
+      </table>
+      <p style="font-size:11.5px;color:#57606a;margin-top:8px">All traffic is from internal RFC-1918 address space (10.x.x.x and 192.168.x.x), indicating these are internal lateral movement or insider threat scenarios.</p>
+    </div>
+    <div class="card">
+      <h3>Protocol vs Attack Patterns</h3>
+      <table>
+        <tr><th>Protocol</th><th>Count</th><th>% Share</th><th>Top Risk</th></tr>
+        <tr><td>TCP</td><td>210</td><td>35.00%</td><td><span class="badge badge-red">Brute Force</span></td></tr>
+        <tr><td>HTTPS</td><td>114</td><td>19.00%</td><td><span class="badge badge-purple">Malware</span></td></tr>
+        <tr><td>UDP</td><td>90</td><td>15.00%</td><td><span class="badge badge-amber">DDoS Prep</span></td></tr>
+        <tr><td>DNS</td><td>84</td><td>14.00%</td><td><span class="badge badge-blue">DNS Tunnel</span></td></tr>
+        <tr><td>HTTP</td><td>78</td><td>13.00%</td><td><span class="badge badge-amber">Data Exfil</span></td></tr>
+        <tr><td>ICMP</td><td>24</td><td>4.00%</td><td><span class="badge badge-amber">Port Scan</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  
+  <h2>11. Final Report — Key Findings &amp; Recommendations</h2>
+  <div class="card-grid" style="grid-template-columns:1fr">
+    <div class="card">
+      <h3>Summary of Key Findings</h3>
+      <table>
+        <tr><th>#</th><th>Finding</th><th>Value</th><th>Severity</th></tr>
+        <tr><td>1</td><td>45.17% of all 600 records represent actual cyber attacks</td><td>271 / 600</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>2</td><td>All 271 attacks are flagged as "within 24 hours" (attack_within_24h = True)</td><td>100%</td><td><span class="badge badge-red">Critical</span></td></tr>
+        <tr><td>3</td><td>Brute Force is the most common attack type</td><td>54 cases</td><td><span class="badge badge-red">High</span></td></tr>
+        <tr><td>4</td><td>808 total failed login attempts across 439 records</td><td>1.35 avg/rec</td><td><span class="badge badge-red">High</span></td></tr>
+        <tr><td>5</td><td>489 DNS anomalies — highest threat indicator volume</td><td>0.82/record</td><td><span class="badge badge-red">High</span></td></tr>
+        <tr><td>6</td><td>1,134 firewall deny events indicate active reconnaissance</td><td>1.89/record</td><td><span class="badge badge-red">High</span></td></tr>
+        <tr><td>7</td><td>110 attacks during off-hours — adversarial timing awareness</td><td>40.6% of attacks</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>8</td><td>72 records with asset vulnerability score &gt; 7 (critical assets)</td><td>12% of records</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>9</td><td>All source IPs are internal RFC-1918 — insider/lateral movement risk</td><td>10.x, 192.168.x</td><td><span class="badge badge-amber">Medium</span></td></tr>
+        <tr><td>10</td><td>Hours 0–5 AM have higher activity (28 vs 24 records/hour)</td><td>+16.7%</td><td><span class="badge badge-blue">Info</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>Actionable Security Recommendations</h3>
+    <div class="insight danger"><strong>1. Implement Account Lockout Policies:</strong> Lock accounts after 3 failed login attempts. The 91 records with 3+ failures strongly suggest brute-force attacks. Use MFA for all privileged accounts.</div>
+    <div class="insight danger"><strong>2. Enable DNS Traffic Inspection:</strong> Deploy DNS filtering and anomaly detection. 489 DNS anomalies and 40 DNS Tunneling attacks indicate active C2 or data exfiltration via DNS. Block unusual DNS record types (TXT, NULL records).</div>
+    <div class="insight warn"><strong>3. Strengthen Off-Hours Monitoring:</strong> 40.6% of attacks occur off-hours. Implement enhanced SIEM alerting between midnight and 6 AM. Consider zero-trust network access outside business hours.</div>
+    <div class="insight warn"><strong>4. Patch Vulnerable Assets Immediately:</strong> 72 assets with vulnerability score &gt; 7 and 25 assets unpatched for 90+ days are prime exploitation targets. Establish a 30-day maximum patching SLA for critical assets.</div>
+    <div class="insight warn"><strong>5. Monitor Privilege Change Events:</strong> 80 privilege change events correlated with 30 Privilege Escalation attacks. Implement privileged access management (PAM) and alert on any privilege changes outside change windows.</div>
+    <div class="insight"><strong>6. Deploy Endpoint Detection for Malware:</strong> 136 malware alerts require EDR solutions on all endpoints. Isolate any host generating malware_alert_count &gt; 0 for immediate investigation.</div>
+    <div class="insight"><strong>7. Analyze Outbound Data Transfers:</strong> 3,784 MB of outbound data recorded. Monitor and baseline outbound traffic per source IP. Flag any IP exceeding 2× its baseline outbound volume.</div>
+    <div class="insight"><strong>8. New Device Registration Controls:</strong> 33 attacks from new devices. Implement network admission control (NAC) to quarantine unregistered devices until verified.</div>
+  </div>
+
+  
+  <div class="card" style="margin-bottom:16px">
+    <h3>Predictive Model Feasibility (Scikit-learn)</h3>
+    <p style="font-size:13px;color:#1f2328;margin-bottom:8px">The dataset supports binary classification (attack=1, no_attack=0). Recommended features for a Random Forest or Gradient Boosting model:</p>
+    <table>
+      <tr><th>Feature</th><th>Relevance</th></tr>
+      <tr><td>failed_login_attempts</td><td><span class="badge badge-red">Very High</span> — direct brute force indicator</td></tr>
+      <tr><td>dns_anomaly_count</td><td><span class="badge badge-red">Very High</span> — DNS tunneling signal</td></tr>
+      <tr><td>malware_alert_count</td><td><span class="badge badge-red">Very High</span> — active infection marker</td></tr>
+      <tr><td>port_scan_events</td><td><span class="badge badge-amber">High</span> — reconnaissance indicator</td></tr>
+      <tr><td>privilege_change_events</td><td><span class="badge badge-amber">High</span> — post-compromise activity</td></tr>
+      <tr><td>firewall_deny_events</td><td><span class="badge badge-amber">High</span> — blocked attack attempts</td></tr>
+      <tr><td>asset_vulnerability_score</td><td><span class="badge badge-amber">High</span> — exploitability score</td></tr>
+      <tr><td>off_hours_activity</td><td><span class="badge badge-blue">Medium</span> — behavioral anomaly</td></tr>
+      <tr><td>new_device_login</td><td><span class="badge badge-blue">Medium</span> — credential theft signal</td></tr>
+      <tr><td>geo_ip_risk_score</td><td><span class="badge badge-blue">Medium</span> — geographic risk</td></tr>
+    </table>
+  </div>
+
+  <footer>
+    <p>Made with IBM Bob</p>
+  </footer>
+</div>
+</body>
+</html>
