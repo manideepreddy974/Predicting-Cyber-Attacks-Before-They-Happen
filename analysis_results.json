@@ -1,0 +1,114 @@
+{
+  "dataset": "cyber_attack_transformed_data.xlsx",
+  "totalRecords": 600,
+  "totalColumns": 37,
+  "section1_totalAttacks": {
+    "totalAttacks": 271,
+    "attackRate_pct": 45.17,
+    "noAttackRecords": 329,
+    "noAttackRate_pct": 54.83
+  },
+  "section2_attacksWithin24h": {
+    "attacksWithin24h": 271,
+    "attacksAfter24h": 0,
+    "within24hRate_ofTotal_pct": 45.17,
+    "within24hRate_ofAttacks_pct": 100.0
+  },
+  "section3_failedLoginAttempts": {
+    "totalFailedLogins": 808,
+    "recordsWithAnyFailed": 439,
+    "recordsRepeatedFailed_gt1": 227,
+    "recordsHighFailed_gte5": 12,
+    "highAuthFailureRate_gt50pct": 6,
+    "highLoginDeviation_gt2": 22,
+    "distribution": {
+      "0": 161,
+      "1": 212,
+      "2": 136,
+      "3": 55,
+      "4": 24,
+      "5": 9,
+      "6": 3
+    }
+  },
+  "section4_noAttackRecords": {
+    "noAttackRecords": 329,
+    "noAttackRate_pct": 54.83
+  },
+  "section5_attackTypes": {
+    "typeBreakdown": {
+      "Brute Force": {
+        "count": 54,
+        "pct_of_total": 9.0,
+        "pct_of_attacks": 19.93,
+        "within24h": 54,
+        "after24h": 0
+      },
+      "Malware": {
+        "count": 45,
+        "pct_of_total": 7.5,
+        "pct_of_attacks": 16.61,
+        "within24h": 45,
+        "after24h": 0
+      },
+      "Port Scanning": {
+        "count": 41,
+        "pct_of_total": 6.83,
+        "pct_of_attacks": 15.13,
+        "within24h": 41,
+        "after24h": 0
+      },
+      "DNS Tunneling": {
+        "count": 40,
+        "pct_of_total": 6.67,
+        "pct_of_attacks": 14.76,
+        "within24h": 40,
+        "after24h": 0
+      },
+      "Data Exfiltration": {
+        "count": 38,
+        "pct_of_total": 6.33,
+        "pct_of_attacks": 14.02,
+        "within24h": 38,
+        "after24h": 0
+      },
+      "Privilege Escalation": {
+        "count": 30,
+        "pct_of_total": 5.0,
+        "pct_of_attacks": 11.07,
+        "within24h": 30,
+        "after24h": 0
+      },
+      "DDoS Preparation": {
+        "count": 23,
+        "pct_of_total": 3.83,
+        "pct_of_attacks": 8.49,
+        "within24h": 23,
+        "after24h": 0
+      }
+    }
+  },
+  "section6_threatIndicators": {
+    "highThreatIntelScore_gt07": 0,
+    "highGeoIpRisk_gt07": 4,
+    "totalPortScanEvents": 369,
+    "totalMalwareAlerts": 136,
+    "totalDnsAnomalies": 489,
+    "recordsWithSuspiciousProcess": 283,
+    "totalFirewallDenyEvents": 1134,
+    "offHoursActivityRecords": 216,
+    "newDeviceLoginRecords": 68,
+    "highCpuUsage_gt80pct": 0,
+    "criticalVulnerability_gt7": 72,
+    "longUnpatched_gt90days": 25,
+    "highOutboundData_gt50mb": 3,
+    "protocolDistribution": {
+      "TCP": 210,
+      "HTTPS": 114,
+      "UDP": 90,
+      "DNS": 84,
+      "HTTP": 78,
+      "ICMP": 24
+    }
+  }
+}
